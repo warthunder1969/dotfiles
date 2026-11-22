@@ -1,143 +1,120 @@
-function Show-TUI-Menu {
-    param (
-        [string]$Title = "Main Menu",
-        [array]$Options = @("Install Software", "Apply Tweaks", "Cleanup System", "Quit")
-    )
+# Add exact WinGet package IDs here.
+$PackageIds = @(
+    "Waterfox.Waterfox"
+    "Google.Chrome"
+    "Mozilla.Thunderbird"
+    "smartfrigde.Legcord"
+    "Fluxer.Fluxer"
+    "Element.Element"
+    "VideoLAN.VLC"
+    "KeePassXCTeam.KeePassXC"
+    "Bitwarden.Bitwarden"
+    "7zip.7zip"
+    "Foxit.FoxitReader"
+    "JesseDuffield.lazygit"
+    "VSCodium.VSCodium"
+    "Devolutions.UniGetUI"
+    "Open-Shell.Open-Shell-Menu"
+    "Microsoft.DotNet.DesktopRuntime.6"
+)
 
-    do {
-        Clear-Host
-        Write-Host "================ $Title ================" -ForegroundColor Cyan
-        for ($i = 0; $i -lt $Options.Count; $i++) {
-            if ($Options[$i] -eq "Quit") {
-                Write-Host "$($i + 1): $Options[$i]" -ForegroundColor Red
-            } else {
-                Write-Host "$($i + 1): $Options[$i]" -ForegroundColor Yellow
-            }
+$ErrorActionPreference = "Stop"
+
+# Check whether WinGet is already available.
+$winget = Get-Command winget -ErrorAction SilentlyContinue
+
+if (-not $winget) {
+    Write-Host "WinGet isn't available. Trying to install it..."
+
+    try {
+        # Install the Microsoft WinGet management module for this user.
+        if (-not (Get-Module -ListAvailable -Name Microsoft.WinGet.Client)) {
+            Install-Module Microsoft.WinGet.Client `
+                -Scope CurrentUser `
+                -Force `
+                -Repository PSGallery
         }
 
-        $selection = Read-Host "`nPlease select an option (1-$($Options.Count))"
+        Import-Module Microsoft.WinGet.Client -Force
+        Repair-WinGetPackageManager -AllUsers
+    }
+    catch {
+        throw "Couldn't install WinGet automatically. Install or update 'App Installer' from the Microsoft Store, then run this script again. Details: $_"
+    }
 
-        # Validate input is a number within range
-        if ($selection -match '^\d+$' -and [int]$selection -ge 1 -and [int]$selection -le $Options.Count) {
-            $index = [int]$selection - 1
+    # Refresh PATH lookup after installation.
+    $winget = Get-Command winget -ErrorAction SilentlyContinue
+    if (-not $winget) {
+        throw "WinGet was installed but isn't available in this PowerShell session. Close and reopen PowerShell, then run the script again."
+    }
+}
 
-            if ($Options[$index] -eq "Quit") {
-                Write-Host "`nExiting menu." -ForegroundColor Green
-                return
-                }
-                # Option 1: Install Software via Chocolatey
-                Write-Host "`n--- Install Software ---" -ForegroundColor Cyan
-                Set-ExecutionPolicy Bypass -Scope Process -Force
-                # Install Chocolatey
-                if (-not (Test-Path -Path "$env:ProgramData\Chocolatey")) {
-                    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
-                    Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
-                }
+foreach ($id in $PackageIds) {
+    Write-Host "`nInstalling $id..."
 
-                # Reload environment variables so 'choco' is immediately recognized
-                $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+    & $winget.Source install `
+        --id $id `
+        --exact `
+        --accept-package-agreements `
+        --accept-source-agreements
 
-                choco feature enable -n allowGlobalConfirmation
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "Installation failed for $id (exit code $LASTEXITCODE)."
+    }
+}
 
-                # Define Packages
-                $Apps = @(
-                    "chocolateygui",
-                    "waterfox",
-                    "brave",
-                    "keepassxc",
-                    "git",
-                    "vlc",
-                    "thunderbird",
-                    "discord",
-                    "element-desktop",
-                    "foxitreader",
-                    "7-zip",
-                    "notepadplusplus",
-                    "open-shell",
-                    "alacritty",
-                    "dotnet-6.0-desktopruntime"
+Write-Host "`nFinished."
 
-                )
-
-                # Bulk install all listed applications silently
-                Write-Host "Starting software installations..." -ForegroundColor Cyan
-                foreach ($App in $Apps) {
-                    Write-Host "Installing $App..." -ForegroundColor Green
-                    choco install $App -y --no-progress
-                }
-
-                Write-Host "All software installations completed!" -ForegroundColor Cyan
-
-        }
-
-            } else {
 
                 Write-Host "`n--- Apply Tweaks ---" -ForegroundColor Green
                 # Enable Dark Mode
-                New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" -Name "AppsUseLightTheme" -Value 0 -PropertyType DWORD -Force
-                New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" -Name "SystemUsesLightTheme" -Value 0 -PropertyType DWORD -Force
+                New-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" -Name "AppsUseLightTheme" -Value 0 -PropertyType DWORD -Force
+                New-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" -Name "SystemUsesLightTheme" -Value 0 -PropertyType DWORD -Force
 
                 # Move Start Menu to the left
-                New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarAl" -Value 0 -PropertyType DWORD -Force
+                New-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarAl" -Value 0 -PropertyType DWORD -Force
 
                 # Change Explorer View Mode to Compact
-                New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "UseCompactMode" -Value 1 -PropertyType DWORD -Force
+                New-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "UseCompactMode" -Value 1 -PropertyType DWORD -Force
 
                 # Set Explorer to Open This PC First
-                New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "LaunchTo" -Value 1 -PropertyType DWORD -Force
+                New-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "LaunchTo" -Value 1 -PropertyType DWORD -Force
 
                 # Show File Extensions
-                New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "HideFileExt" -Value 0 -PropertyType DWORD -Force
+                New-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "HideFileExt" -Value 0 -PropertyType DWORD -Force
 
                 # Don't hide file types for known files
-                Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "HideFileExt" -Value 0
+                Set-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "HideFileExt" -Value 0
 
                 # Do not show recent folders in Quick Access
-                Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer" -Name "ShowRecent" -Value 0
+                Set-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer" -Name "ShowRecent" -Value 0
 
                 # Do not show recent files
-                Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer" -Name "ShowFrequent" -Value 0
+                Set-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer" -Name "ShowFrequent" -Value 0
 
                 # Hide Search Box
-                Set-ItemProperty -Path "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Search" -Name "SearchBoxTaskbarMode" -Value 0 -Type DWord -Force
+                Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Search" -Name "SearchBoxTaskbarMode" -Value 0 -Type DWord -Force
 
-                # Remove Widgets/weather/news
+                # Hardware Bypass
+                Set-ItemProperty -Path "HKLM:\SYSTEM\Setup\MoSetup" -Name "AllowUpgradesWithUnsupportedTPMOrCPU" -Value 1 -Type DWord -Force
+                Set-ItemProperty -Path "HKLM:\SYSTEM\Setup\LabConfig" -Name "BypassTPMCheck" -Value 1 -Type DWord -Force
+                Set-ItemProperty -Path "HKLM:\SYSTEM\Setup\LabConfig" -Name "BypassSecureBootCheck" -Value 1 -Type DWord -Force
+                Set-ItemProperty -Path "HKLM:\SYSTEM\Setup\LabConfig" -Name "BypassRAMCheck" -Value 1 -Type DWord -Force
+                Set-ItemProperty -Path "HKLM:\SYSTEM\Setup\LabConfig" -Name "BypassStorageCheck" -Value 1 -Type DWord -Force
+                Set-ItemProperty -Path "HKLM:\SYSTEM\Setup\LabConfig" -Name "BypassCPUCheck" -Value 1 -Type DWord -Force
 
-                $settings = [PSCustomObject]@{
-                    Path  = "SOFTWARE\Policies\Microsoft\Dsh"
-                    Value = 0
-                    Name  = "AllowNewsAndInterests"
-                } | group Path
-
-                foreach ($setting in $settings) {
-                    $registry = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($setting.Name, $true)
-                    if ($null -eq $registry) {
-                        $registry = [Microsoft.Win32.Registry]::LocalMachine.CreateSubKey($setting.Name, $true)
-                    }
-                    $setting.Group | % {
-                        if (!$_.Type) {
-                            $registry.SetValue($_.name, $_.value)
-                        }
-                        else {
-                            $registry.SetValue($_.name, $_.value, $_.type)
-                        }
-                    }
-                    $registry.Dispose()
-                }
-
-                # Restart Explorer to apply changes
-                Stop-Process -Name explorer -Force
-                Start-Process explorer
+                Write-Host "`n--- Removing Apps ---" -ForegroundColor Green
+                #Remove Copilot
+                Get-AppxPackage -Name Microsoft.Copilot | Remove-AppxPackage
+                    
+                Write-Host "`n--- Stopping Services ---" -ForegroundColor Green
+                # Windows Search Indexing
+                Stop-Service -Name WSearch -Force
+                Set-Service -Name WSearch -StartupType Disabled
+                # Windows Telemetry
+                Stop-Service -Name DiagTrack -Force
+                Set-Service -Name DiagTrack -StartupType Disabled
 
 
-                Start-Sleep -Seconds 2 # Simulate work
-            }
-        } else {
-            Write-Host "`nInvalid selection. Please try again." -ForegroundColor Red
-            Start-Sleep -Seconds 1
-        }
-    } while ($true)
-}
 
-# Run the menu
-Show-TUI-Menu -Title "System Control" -Options @("Check Status", "Restart Service", "View Logs", "Quit")
+

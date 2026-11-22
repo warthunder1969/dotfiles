@@ -1,116 +1,106 @@
-# Ensure the execution policy allows running scripts
-Set-ExecutionPolicy Bypass -Scope Process -Force
-
-# Install Chocolatey
-if (-not (Test-Path -Path "$env:ProgramData\Chocolatey")) {
-    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
-    Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
-}
-
-# Reload environment variables so 'choco' is immediately recognized
-$env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
-
-choco feature enable -n allowGlobalConfirmation
-
-# Define Packages
-$Apps = @(
-    "chocolateygui",
-    "firefox",
-    "keepassxc",
-    "vlc",
-    "foxitreader",
-    "7-zip",
-    "notepadplusplus",
-    "open-shell",
-    "dotnet-6.0-desktopruntime"	
-
+# Add exact WinGet package IDs here.
+$PackageIds = @(
+    "Mozilla.Firefox"
+    "Google.Chrome"
+    "VideoLAN.VLC"
+    "7zip.7zip"
+    "Foxit.FoxitReader"
+    "Microsoft.DotNet.DesktopRuntime.6"
 )
 
-# Bulk install all listed applications silently
-Write-Host "Starting software installations..." -ForegroundColor Cyan
-foreach ($App in $Apps) {
-    Write-Host "Installing $App..." -ForegroundColor Green
-    choco install $App -y --no-progress
+$ErrorActionPreference = "Stop"
+
+# Check whether WinGet is already available.
+$winget = Get-Command winget -ErrorAction SilentlyContinue
+
+if (-not $winget) {
+    Write-Host "WinGet isn't available. Trying to install it..."
+
+    try {
+        # Install the Microsoft WinGet management module for this user.
+        if (-not (Get-Module -ListAvailable -Name Microsoft.WinGet.Client)) {
+            Install-Module Microsoft.WinGet.Client `
+                -Scope CurrentUser `
+                -Force `
+                -Repository PSGallery
+        }
+
+        Import-Module Microsoft.WinGet.Client -Force
+        Repair-WinGetPackageManager -AllUsers
+    }
+    catch {
+        throw "Couldn't install WinGet automatically. Install or update 'App Installer' from the Microsoft Store, then run this script again. Details: $_"
+    }
+
+    # Refresh PATH lookup after installation.
+    $winget = Get-Command winget -ErrorAction SilentlyContinue
+    if (-not $winget) {
+        throw "WinGet was installed but isn't available in this PowerShell session. Close and reopen PowerShell, then run the script again."
+    }
 }
 
-Write-Host "All software installations completed!" -ForegroundColor Cyan
+foreach ($id in $PackageIds) {
+    Write-Host "`nInstalling $id..."
 
-# Tweaks/Settings
+    & $winget.Source install `
+        --id $id `
+        --exact `
+        --accept-package-agreements `
+        --accept-source-agreements
 
-
-# Enable Dark Mode
-New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" -Name "AppsUseLightTheme" -Value 0 -PropertyType DWORD -Force
-New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" -Name "SystemUsesLightTheme" -Value 0 -PropertyType DWORD -Force
-
-# Move Start Menu to the left
-New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarAl" -Value 0 -PropertyType DWORD -Force
-
-# Change Explorer View Mode to Compact
-New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "UseCompactMode" -Value 1 -PropertyType DWORD -Force
-
-# Set Explorer to Open This PC First
-New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "LaunchTo" -Value 1 -PropertyType DWORD -Force
-
-# Show Hidden Files
-New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "Hidden" -Value 1 -PropertyType DWORD -Force
-# Show File Extensions
-New-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "HideFileExt" -Value 0 -PropertyType DWORD -Force
-
-# Don't hide file types for known files
-Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "HideFileExt" -Value 0
-
-# Do not show recent folders in Quick Access
-Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer" -Name "ShowRecent" -Value 0
-
-# Do not show recent files
-Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer" -Name "ShowFrequent" -Value 0
-
-# Hide Search Box
-Set-ItemProperty -Path HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Search -Name SearchBoxTaskbarMode -Value 0 -Type DWord -Force
-
-# Remove Widgets/weather/news
-
-$settings = [PSCustomObject]@{
-    Path  = "SOFTWARE\Policies\Microsoft\Dsh"
-    Value = 0
-    Name  = "AllowNewsAndInterests"
-} | group Path
-
-foreach ($setting in $settings) {
-    $registry = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($setting.Name, $true)
-    if ($null -eq $registry) {
-        $registry = [Microsoft.Win32.Registry]::LocalMachine.CreateSubKey($setting.Name, $true)
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "Installation failed for $id (exit code $LASTEXITCODE)."
     }
-    $setting.Group | % {
-        if (!$_.Type) {
-            $registry.SetValue($_.name, $_.value)
-        }
-        else {
-            $registry.SetValue($_.name, $_.value, $_.type)
-        }
-    }
-    $registry.Dispose()
 }
 
-# Restart Explorer to apply changes
-Stop-Process -Name explorer -Force
-Start-Process explorer
+Write-Host "`nFinished."
 
-# Set Browser Defaults
-$associations_xml = @"
-<?xml version="1.0" encoding="UTF-8"?>
-<DefaultAssociations>
-  <Association Identifier=".htm" ProgId="FirefoxHTML" ApplicationName="Brave" />
-  <Association Identifier=".html" ProgId="FirefoxHTML" ApplicationName="Brave" />
-  <Association Identifier=".pdf" ProgId="AcroExch.Document.DC" ApplicationName="Brave" />
-  <Association Identifier="http" ProgId="FirefoxURL" ApplicationName="Brave" />
-  <Association Identifier="https" ProgId="FirefoxURL" ApplicationName="Brave" />
-</DefaultAssociations>
-"@
 
-$provisioning = ni "$($env:ProgramData)\provisioning" -ItemType Directory -Force
+               Write-Host "`n--- Apply Tweaks ---" -ForegroundColor Green
+                # Enable Dark Mode
+                New-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" -Name "AppsUseLightTheme" -Value 0 -PropertyType DWORD -Force
+                New-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" -Name "SystemUsesLightTheme" -Value 0 -PropertyType DWORD -Force
 
-$associations_xml | Out-File "$($provisioning.FullName)\associations.xml" -Encoding utf8
+                # Move Start Menu to the left
+                New-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarAl" -Value 0 -PropertyType DWORD -Force
 
-dism /online /Import-DefaultAppAssociations:"$($provisioning.FullName)\associations.xml"
-TOC
+                # Change Explorer View Mode to Compact
+                New-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "UseCompactMode" -Value 1 -PropertyType DWORD -Force
+
+                # Set Explorer to Open This PC First
+                New-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "LaunchTo" -Value 1 -PropertyType DWORD -Force
+
+                # Show File Extensions
+                New-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "HideFileExt" -Value 0 -PropertyType DWORD -Force
+
+                # Don't hide file types for known files
+                Set-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "HideFileExt" -Value 0
+
+                # Do not show recent folders in Quick Access
+                Set-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer" -Name "ShowRecent" -Value 0
+
+                # Do not show recent files
+                Set-ItemProperty -Path "HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer" -Name "ShowFrequent" -Value 0
+
+                # Hide Search Box
+                Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Search" -Name "SearchBoxTaskbarMode" -Value 0 -Type DWord -Force
+
+                # Hardware Bypass
+                Set-ItemProperty -Path "HKLM:\SYSTEM\Setup\MoSetup" -Name "AllowUpgradesWithUnsupportedTPMOrCPU" -Value 1 -Type DWord -Force
+                Set-ItemProperty -Path "HKLM:\SYSTEM\Setup\LabConfig" -Name "BypassTPMCheck" -Value 1 -Type DWord -Force
+                Set-ItemProperty -Path "HKLM:\SYSTEM\Setup\LabConfig" -Name "BypassSecureBootCheck" -Value 1 -Type DWord -Force
+                Set-ItemProperty -Path "HKLM:\SYSTEM\Setup\LabConfig" -Name "BypassRAMCheck" -Value 1 -Type DWord -Force
+                Set-ItemProperty -Path "HKLM:\SYSTEM\Setup\LabConfig" -Name "BypassStorageCheck" -Value 1 -Type DWord -Force
+                Set-ItemProperty -Path "HKLM:\SYSTEM\Setup\LabConfig" -Name "BypassCPUCheck" -Value 1 -Type DWord -Force
+
+                Write-Host "`n--- Removing Apps ---" -ForegroundColor Green
+                #Remove Copilot
+                Get-AppxPackage -Name Microsoft.Copilot | Remove-AppxPackage
+                    
+                Write-Host "`n--- Stopping Services ---" -ForegroundColor Green
+                # Windows Search Indexing
+                Stop-Service -Name WSearch -Force
+                Set-Service -Name WSearch -StartupType Disabled
+                # Windows Telemetry
+                Stop-Service -Name DiagTrack -Force
+                Set-Service -Name DiagTrack -StartupType Disabled
