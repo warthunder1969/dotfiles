@@ -1,0 +1,7 @@
+deb https://plug-mirror.rcac.purdue.edu/mint gigi main upstream import backport 
+
+deb http://plug-mirror.rcac.purdue.edu/debian trixie main contrib non-free non-free-firmware
+deb http://plug-mirror.rcac.purdue.edu/debian trixie-updates main contrib non-free non-free-firmware
+deb http://security.debian.org/ trixie-security main contrib non-free non-free-firmware
+
+deb http://plug-mirror.rcac.purdue.edu/debian trixie-backports main contrib non-free non-free-firmware

@@ -1,4 +1,4 @@
-deb http://packages.linuxmint.com zena main upstream import backport 
+deb https://plug-mirror.rcac.purdue.edu/mint zena main upstream import backport 
 
 deb http://plug-mirror.rcac.purdue.edu/ubuntu noble main restricted universe multiverse
 deb http://plug-mirror.rcac.purdue.edu/ubuntu noble-updates main restricted universe multiverse
