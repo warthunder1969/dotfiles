@@ -1,6 +1,6 @@
 # Add exact WinGet package IDs here.
 $PackageIds = @(
-    "Waterfox.Waterfox"
+    "Mozilla.Firefox"
     "Google.Chrome"
     "Mozilla.Thunderbird"
     "smartfrigde.Legcord"
