@@ -1,6 +1,6 @@
 #!/bin/bash
 # TUI Installer for Setting up my various Linux Systems.
-# Version 0.6
+# Version 0.7
 
 # === System Functions === #
 # Color codes for output
@@ -81,11 +81,11 @@ tweak_system() {
 install_pkgs() {
     section_header "Installing Essential Packages"
         sudo apt update
-        sudo apt install -y git curl wget micro alacritty flameshot htop btop nvtop eza nala cmatrix cpufetch vlc fonts-noto-color-emoji libfreetype6 fontconfig libcairo2 nextcloud-desktop keepassxc dconf-editor virt-viewer
+        sudo apt install -y git curl wget micro kitty flameshot htop btop nvtop eza nala cmatrix cpufetch vlc fonts-noto-color-emoji libfreetype6 fontconfig libcairo2 nextcloud-desktop keepassxc dconf-editor virt-viewer
         sudo apt install -yy ttf-mscorefonts-installer
     
     section_header "Installing Flatpaks"
-    flatpak install -y com.google.Chrome com.brave.Browser net.waterfox.waterfox com.discordapp.Discord app.fluxer.Fluxer im.riot.Riot com.github.tchx84.Flatseal org.localsend.localsend_app com.tomjwatson.Emote flathub md.obsidian.Obsidian
+    flatpak install -y com.google.Chrome app.legcord.Legcord app.fluxer.Fluxer im.riot.Riot com.github.tchx84.Flatseal org.localsend.localsend_app md.obsidian.Obsidian
 }
 
 configure_system() {
