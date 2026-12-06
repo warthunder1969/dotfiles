@@ -82,7 +82,7 @@ tweak_system() {
 install_pkgs() {
     section_header "Installing Essential Packages"
         sudo apt update
-        sudo apt install -y vlc fonts-noto-color-emoji libfreetype6 fontconfig libcairo2
+        sudo apt install -y vlc fonts-noto-color-emoji libfreetype6 fontconfig libcairo2 firefox
         sudo apt install -yy ttf-mscorefonts-installer
     
     section_header "Installing Flatpaks"
