@@ -13,6 +13,7 @@
         {
             "type": "kernel",
             "key": "├ Kernel",
+            "format": "{sysname} {release} ",
             "keyColor": "yellow"
         },
         {
@@ -49,6 +50,7 @@
         {
             "type": "de",
             "key": "󰟀 DE",
+            "format": "{pretty-name} {version}",
             "keyColor": "blue"
         },
         {
@@ -59,6 +61,7 @@
         {
             "type": "lm",
             "key": "├ Login Manager",
+            "format": "{service} ({type})",
             "keyColor": "blue"
         },
         {
@@ -81,7 +84,7 @@
         {
             "type": "host",
             "key": " PC",
-            "format": "{vendor} {name} ",            
+            "format": "{vendor} {family} ",            
             "keyColor": "green"
         },
         {
@@ -102,6 +105,7 @@
         {
             "type": "memory",
             "key": "├ RAM",
+            "format": "{used} / {total} ({percentage})",
             "keyColor": "green"
         },
 
