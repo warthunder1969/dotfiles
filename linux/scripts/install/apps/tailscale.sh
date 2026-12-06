@@ -10,6 +10,8 @@ fi
 
 # Variables
 app="Tailscale"
+APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+DESKTOP_FILE="$APP_DIR/tailscale.desktop"
 
 
 # Define Menu and Summary
@@ -35,38 +37,38 @@ case $CHOICE in
    1)
         curl -fsSL https://tailscale.com/install.sh | sh
         sudo tailscale set --operator=$USER
-        # Create/Update Desktop Entry
-        DESKTOP_DIR="$HOME/.local/share/applications"
-        DESKTOP_FILE="$DESKTOP_DIR/tailscale.desktop"
+        mkdir -p "$APP_DIR"
 
-        mkdir -p "$DESKTOP_DIR"
-
-        echo "Creating desktop entry at $DESKTOP_FILE..."
-
-        cat > "$DESKTOP_FILE" <<EOF
+cat <<EOF > "$DESKTOP_FILE"
 [Desktop Entry]
 Type=Application
+Version=1.0
 Name=Tailscale
-Comment=Tailscale System Tray Indicator
+Comment=Secure Connectivity for AI, IoT & Multi-Cloud
 Exec=tailscale systray
-Icon=tailscale
-Categories=Network;
-StartupNotify=false
-Terminal=false
+Icon=network-vpn
+Terminal=true
+Categories=System;Network;
+StartupNotify=true
 EOF
 
-        # Set correct permissions
-        chmod 644 "$DESKTOP_FILE"
+        chmod 0644 "$DESKTOP_FILE"
+
 
         #Refresh Desktop Database
-        if command -v update-desktop-database &> /dev/null; then
-            update-desktop-database "$DESKTOP_DIR" 2>/dev/null || true
-        fi
-
-        if dpkg-query -W -f='${Status}' "tailscale" 2>/dev/null | grep -q "ok installed"; then
+       if command -v desktop-file-validate >/dev/null 2>&1; then
+         desktop-file-validate "$DESKTOP_FILE"
+       fi
+       
+       if command -v update-desktop-database >/dev/null 2>&1; then
+         update-desktop-database "$APP_DIR"
+       fi
+       
+       if dpkg-query -W -f='${Status}' "tailscale" 2>/dev/null | grep -q "ok installed"; then
             echo "$app was Installed"
-        else
+       else
             echo "$app was NOT Installed"
+        fi
         ;;
 
     *)

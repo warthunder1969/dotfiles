@@ -41,9 +41,10 @@ dialog --clear \
 # Clear the dialog screen upon exit
 clear
 #Install Base Packages
-sudo apt update
 echo "Installing"
-sudo apt install -y qemu-kvm libvirt-clients libvirt-daemon-system virt-manager ovmf swtpm swtpm-tools virtiofsd bridge-utils
+sudo apt update
+sudo apt install qemu-system-x86 libvirt-daemon-system libvirt-clients bridge-utils virt-manager
+
 #Add user to the right group(s)
 sudo usermod -aG libvirt $USER
 sudo chown $USER:$USER /var/run/libvirt/libvirt-sock
