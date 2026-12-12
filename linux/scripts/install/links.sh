@@ -77,7 +77,7 @@ while true; do
             ln -sf $dotgit/linux/config/fastfetch/config.jsonc $config/fastfetch/config.jsonc
             ln -sf $dotgit/linux/config/bashrc $HOME/.bashrc
             ln -sf $dotgit/linux/config/bash_aliases $HOME/.bash_aliases
-            
+            ln -sf $dotgit/linux/config/starship.toml $config/starship.toml
             ln -sf $dotgit/linux/config/kitty $config
 		
             echo "Done!"
