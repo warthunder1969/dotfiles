@@ -30,7 +30,7 @@
         "description": "Date format",
         "dependency": "use-custom-format",
         "tooltip": "Set your custom format here.",
-        "value": "%m/%d/%Y \u2022 %I:%M %p"
+        "value": "  %I:%M %p %n %m/%d/%Y"
     },
     "custom-tooltip-format": {
         "type": "entry",
