@@ -19,6 +19,11 @@ alias l='dir --color=auto'
 alias hw='hwinfo --short'
 alias df='duf'
 alias x="exit"
+alias dir='dir --color=auto'
+alias vdir='vdir --color=auto'
+alias grep='grep --color=auto'
+alias fgrep='fgrep --color=auto'
+alias egrep='egrep --color=auto'
 
 # Package Management
 alias up='sudo nala upgrade && sudo flatpak update -y && cinnamon-spice-updater --update-all && sudo mintupdate-cli refresh-cache'

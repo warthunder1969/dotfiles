@@ -10,12 +10,20 @@ if [[ -x /usr/bin/eza ]]; then
 fi
 
 # Common use
+alias fix="sudo apt --fix-broken install"
+alias fpkg="sudo dpkg --configure -a"
+alias fmis="sudo apt update --fix-missing"
 alias tarnow='tar -acf '
 alias untar='tar -zxvf '
 alias l='dir --color=auto'
 alias hw='hwinfo --short'
 alias df='duf'
 alias x="exit"
+alias dir='dir --color=auto'
+alias vdir='vdir --color=auto'
+alias grep='grep --color=auto'
+alias fgrep='fgrep --color=auto'
+alias egrep='egrep --color=auto'
 
 # Package Management
 alias up='sudo dnf upgrade && sudo flatpak update -y'
@@ -23,6 +31,7 @@ alias rf='sudo dnf update && dnf list --upgradable && flatpak remote-ls --update
 alias in='sudo dnf install'
 alias re='sudo dnf remove'
 alias se='dnf search'
+alias cl='sudo nala autoremove && flatpak uninstall --unused'
 alias fin='flatpak install'
 alias fre='flatpak remove'
 alias fse='flatpak search'
@@ -32,20 +41,23 @@ alias bs='micro ~/.bashrc'
 alias ba='micro ~/.bash_aliases'
 alias ed='micro'
 alias rl='source ~/.bashrc'
-alias ef='exec fish'
 alias dt='cd ~/Nextcloud/Projects/git/dotfiles/linux'
+alias gt='cd ~/Nextcloud/Projects/git'
+alias lg='lazygit'
 alias ff="fastfetch"
+alias nf='neofetch'
 alias cf="cpufetch"
 alias lc="bash $HOME/Nextcloud/Projects/git/dotfiles/linux/scripts/tools/system_age.sh"
-alias fs="micro ~/.config/fish/config.fish"
-# Other
+alias speed="speedtest-cli"
+# System Management
 alias free='free -h'
+alias nap='sleep 15m && systemctl suspend'
+
+# VPN Related
 alias myip="ip -f inet address | grep inet | grep -v 'lo$' | cut -d ' ' -f 6,13 && curl ifconfig.me && echo ' external ip'"
-alias tstat="tailscale status"
-alias tcon="tailscale configure"
-alias tip="tailscale ip -4"
-alias tup="tailscale up || tailscale status"
-alias tdo="tailscale down ||  tailscale status"
+#alias ts="tailscale status"
+#alias tsup="sudo tailscale up"
+#alias tsof="sudo tailscale down"
 
 # Add an "alert" alias for long running commands.  Use like so:
 #   sleep 10; alert
