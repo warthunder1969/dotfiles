@@ -3,7 +3,7 @@ $PackageIds = @(
     "Mozilla.Firefox"
     "Google.Chrome"
     "Mozilla.Thunderbird"
-    "smartfrigde.Legcord"
+    "Discord.Discord"
     "Fluxer.Fluxer"
     "Element.Element"
     "VideoLAN.VLC"
