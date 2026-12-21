@@ -37,7 +37,7 @@ else
     clear
     echo "Operation cancelled."
     exit 1
-fi 
+fi
 clear
 
 }
@@ -58,8 +58,8 @@ get_os() {
                 echo "apt is not available"
                 echo "apt is required"
                 exit 0
-            fi   
-            ;; 
+            fi
+            ;;
     esac
 }
 
@@ -71,10 +71,10 @@ update_system() {
 
 tweak_system() {
     section_header "Applying System Tweaks"
-    
-    echo "Optimizing swappiness" 
+
+    echo "Optimizing swappiness"
         echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-custom.conf &>/dev/null
-    
+
 }
 
 
@@ -83,21 +83,21 @@ install_pkgs() {
         sudo apt update
         sudo apt install -y git curl wget micro flameshot htop btop nvtop eza nala vlc fonts-noto-color-emoji libfreetype6 fontconfig libcairo2 nextcloud-desktop keepassxc dconf-editor virt-viewer
         sudo apt install -yy ttf-mscorefonts-installer
-    
+
     section_header "Installing Flatpaks"
-    flatpak install -y one.ablaze.floorp com.google.Chrome com.discordapp.Discord app.fluxer.Fluxer im.riot.Riot com.github.tchx84.Flatseal org.localsend.localsend_app md.obsidian.Obsidian
+    flatpak install -y one.ablaze.floorp com.google.Chrome com.discordapp.Discord app.fluxer.Fluxer im.riot.Riot com.github.tchx84.Flatseal org.localsend.localsend_app md.obsidian.Obsidian dev.zed.Zed
 }
 
 configure_system() {
     echo "Configuring System"
-    
-    echo "Setting Sensible Flatpak Rules" 
+
+    echo "Setting Sensible Flatpak Rules"
         sudo flatpak override --device=dri
         sudo flatpak override --filesystem=home:ro
         sudo flatpak override --filesystem=$HOME/.local/share/applications:create
         sudo flatpak override --filesystem=$HOME/.local/share/icons:create
-    
-    echo "Setting up Fonts & Themes" 
+
+    echo "Setting up Fonts & Themes"
         gsettings set org.cinnamon.desktop.interface icon-theme "Mint-Y"
         gsettings set org.cinnamon.desktop.interface gtk-theme "Mint-Y-Dark"
         gsettings set org.cinnamon.theme name "Mint-Y-Dark"
@@ -113,11 +113,11 @@ configure_system() {
 main() {
     # Count total steps (update this number based on what you're running)
     TOTAL_STEPS=16
-    
+
     echo -e "${BLUE}╔════════════════════════════════════╗${NC}"
     echo -e "${BLUE}║  System Setup & Installation Tool  ║${NC}"
     echo -e "${BLUE}╚════════════════════════════════════╝${NC}"
-    
+
     # Run modules in order
     get_os
     intro
@@ -125,7 +125,7 @@ main() {
     tweak_system
     install_pkgs
     configure_system
-    
+
     # Summary
     echo -e "\n${BLUE}=== Setup Complete ===${NC}"
     echo -e "${GREEN}All tasks have been completed!${NC}\n"
@@ -133,4 +133,3 @@ main() {
 
 # Run main function
 main
-  
