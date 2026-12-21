@@ -1,6 +1,6 @@
 # Add exact WinGet package IDs here.
 $PackageIds = @(
-    "Mozilla.Firefox"
+    "Ablaze.Floorp"
     "Google.Chrome"
     "Mozilla.Thunderbird"
     "Discord.Discord"

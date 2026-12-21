@@ -25,8 +25,8 @@ brew update
 # Add or remove apps here. Use 'brew search <name>' to find the correct ID.
 
 CORE_APPS=(
-    "firefox"
-    "vesktop"
+    "floorp"
+    "discord"
     "thunderbird"
     "rectangle"
     "flameshot"
@@ -35,10 +35,10 @@ CORE_APPS=(
 
 PRODUCTION_APPS=(
     "element"
+    "fluxer"
     "vscodium"
-    "jitsi-meet"
     "nextcloud"
-    "notesnook"
+    "obsidian"
 )
 
 # 3. Installation Function
