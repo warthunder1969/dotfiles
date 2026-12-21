@@ -81,11 +81,11 @@ tweak_system() {
 install_pkgs() {
     section_header "Installing Essential Packages"
         sudo apt update
-        sudo apt install -y git curl wget micro kitty flameshot htop btop nvtop eza nala cmatrix cpufetch vlc fonts-noto-color-emoji libfreetype6 fontconfig libcairo2 firefox nextcloud-desktop keepassxc dconf-editor virt-viewer
+        sudo apt install -y git curl wget micro flameshot htop btop nvtop eza nala vlc fonts-noto-color-emoji libfreetype6 fontconfig libcairo2 nextcloud-desktop keepassxc dconf-editor virt-viewer
         sudo apt install -yy ttf-mscorefonts-installer
     
     section_header "Installing Flatpaks"
-    flatpak install -y com.google.Chrome flathub com.discordapp.Discord app.fluxer.Fluxer im.riot.Riot com.github.tchx84.Flatseal org.localsend.localsend_app md.obsidian.Obsidian
+    flatpak install -y one.ablaze.floorp com.google.Chrome com.discordapp.Discord app.fluxer.Fluxer im.riot.Riot com.github.tchx84.Flatseal org.localsend.localsend_app md.obsidian.Obsidian
 }
 
 configure_system() {

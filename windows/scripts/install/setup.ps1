@@ -11,7 +11,6 @@ $PackageIds = @(
     "Bitwarden.Bitwarden"
     "7zip.7zip"
     "Foxit.FoxitReader"
-    "JesseDuffield.lazygit"
     "VSCodium.VSCodium"
     "Devolutions.UniGetUI"
     "Open-Shell.Open-Shell-Menu"
