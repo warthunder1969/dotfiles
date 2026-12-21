@@ -34,7 +34,7 @@ clear
 case $CHOICE in
    1)
 		sudo apt update
-		sudo apt install -y rocm rocminfo rocm-smi rocm-opencl-icd clinfo
+		sudo apt install -y rocm rocminfo rocm-smi rocm-opencl-icd clinfo rocm-device-libs-17 libamd-comgr2
 
         if dpkg-query -W -f='${Status}' "rocm" 2>/dev/null | grep -q "ok installed"; then
             echo "$app was Installed"
@@ -43,7 +43,7 @@ case $CHOICE in
         fi
         ;;
 
-    
+
 
     *)
         echo "Script Aborted or Cancelled."
