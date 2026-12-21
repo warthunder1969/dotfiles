@@ -225,8 +225,6 @@ configure_system() {
 # ============================================================================
 
 main() {
-    # Count total steps (update this number based on what you're running)
-    TOTAL_STEPS=16
 
     echo -e "${BLUE}╔════════════════════════════════════╗${NC}"
     echo -e "${BLUE}║  System Setup & Installation Tool  ║${NC}"
