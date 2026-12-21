@@ -84,7 +84,7 @@
         {
             "type": "host",
             "key": " PC",
-            "format": "{vendor} {family} ",            
+            "format": "{vendor} {family} {name} ",            
             "keyColor": "green"
         },
         {
