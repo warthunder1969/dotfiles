@@ -31,11 +31,11 @@ exit_status=$?
 if [ $exit_status -eq 0 ]; then
     # User pressed Yes
     clear
-    echo "Continuing with the script..."
+    ${GREEN}echo "Continuing with the script..."${NC}
 else
     # User pressed No or ESC
     clear
-    echo "Operation cancelled."
+    ${RED} echo "Operation cancelled."${NC}
     exit 1
 fi
 clear
@@ -227,7 +227,7 @@ configure_system() {
 main() {
 
     echo -e "${BLUE}╔════════════════════════════════════╗${NC}"
-    echo -e "${BLUE}║  System Setup & Installation Tool  ║${NC}"
+    echo -e "${BLUE}║  ${YELLOW}System Setup & Installation Tool  ${BLUE}║${NC}"
     echo -e "${BLUE}╚════════════════════════════════════╝${NC}"
 
     # Run modules in order
@@ -239,8 +239,8 @@ main() {
     configure_system
 
     # Summary
-    echo -e "\n${BLUE}=== Setup Complete ===${NC}"
-    echo -e "${GREEN}All tasks have been completed!${NC}\n"
+    echo -e "\n${YELLOW}=== Setup Complete ===${NC}"
+    echo -e "${YELLOW}All tasks have been completed!${NC}\n"
 }
 
 # Run main function
