@@ -1,0 +1,33 @@
+# Darkside Color Scheme for Alacritty
+
+[colors.primary]
+background = "#212324"
+foreground = "#b9b9b9"
+
+[colors.cursor]
+text = "#212324"
+cursor = "#bbbbbb"
+
+[colors.selection]
+text = "#212324"
+background = "#2f3333"
+
+[colors.normal]
+black   = "#000000"
+red     = "#e8331c"
+green   = "#68c156"
+yellow  = "#f1d32b"
+blue    = "#1c98e8"
+magenta = "#8e69c8"
+cyan    = "#1c98e8"
+white   = "#b9b9b9"
+
+[colors.bright]
+black   = "#000000"
+red     = "#df5a4f"
+green   = "#76b768"
+yellow  = "#eed64a"
+blue    = "#387bd2"
+magenta = "#957bbd"
+cyan    = "#3d96e2"
+white   = "#b9b9b9"
