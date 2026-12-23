@@ -120,7 +120,7 @@
             "Cycle apps": 2,
             "Cycle windows": 3
         },
-        "value": 2
+        "value": 1
     },
     "left-click-action": {
         "type": "combobox",
@@ -148,7 +148,7 @@
         "type": "checkbox",
         "default": false,
         "description": "Show windows from all workspaces",
-        "value": true
+        "value": false
     },
     "window-display-settings": {
         "type": "combobox",
@@ -247,7 +247,7 @@
         "type": "checkbox",
         "default": false,
         "description": "Animate thumbnails",
-        "value": true
+        "value": false
     },
     "vertical-thumbnails": {
         "type": "checkbox",
@@ -349,7 +349,7 @@
         "type": "checkbox",
         "default": false,
         "description": "Show autostart option",
-        "value": true
+        "value": false
     },
     "monitor-move-all-windows": {
         "type": "checkbox",
@@ -366,15 +366,17 @@
             "org.gnome.Terminal.desktop"
         ],
         "value": [
+            "one.ablaze.floorp.desktop:flatpak",
             "firefox.desktop",
             "com.google.Chrome.desktop:flatpak",
+            "com.vivaldi.Vivaldi.desktop:flatpak",
             "kitty.desktop",
             "nemo.desktop",
             "thunderbird.desktop",
-            "app.legcord.Legcord.desktop:flatpak",
+            "com.discordapp.Discord.desktop:flatpak",
             "app.fluxer.Fluxer.desktop:flatpak",
             "im.riot.Riot.desktop:flatpak",
-            "org.gnome.Screenshot.desktop"
+            "org.signal.Signal.desktop:flatpak"
         ]
     },
     "__md5__": "3df0dfb46c743f29a6405292b645807a"
