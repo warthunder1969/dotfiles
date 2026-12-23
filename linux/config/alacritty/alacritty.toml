@@ -34,5 +34,5 @@ style = "Bold Italic"
 # Note: You will need the TOML version of the Darkside theme (see below)
 [general]
 import = [
-    "~/.config/alacritty/themes/darkside.toml"
+    "~/.config/alacritty/themes/catppuccin-mocha.toml"
 ]

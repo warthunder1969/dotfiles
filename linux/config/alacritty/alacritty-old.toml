@@ -1,4 +1,4 @@
-import = ["~/.config/alacritty/themes/old-world.toml"]
+import = ["~/.config/alacritty/themes/catppuccin-mocha.toml"]
 
 live_config_reload = true
 
